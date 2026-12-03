@@ -1,0 +1,44 @@
+name: Nexus Governed Iteration
+on:
+  push:
+    branches: [nexus/governed-iteration-001]
+  pull_request:
+    branches: [main]
+    paths:
+      - "gaia/nexus/governance/**"
+      - "tests/test_governed_iteration.py"
+      - ".github/workflows/governed-iteration.yml"
+      - ".gaia/checkpoints/iteration-001/**"
+permissions:
+  contents: read
+concurrency:
+  group: governed-iteration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python modules
+        run: python -m compileall -q gaia/nexus/governance tests/test_governed_iteration.py
+      - name: Run complete repository test suite
+        run: python -m unittest discover -s tests -v
+      - name: Check patch whitespace
+        run: git diff --check HEAD^ HEAD
+      - name: Create SHA-256 evidence manifest
+        run: |
+          mkdir -p evidence
+          sha256sum gaia/nexus/governance/*.py tests/test_governed_iteration.py .gaia/checkpoints/iteration-001/*.md > evidence/SHA256SUMS
+          printf 'commit=%s\n' "$GITHUB_SHA" > evidence/RUN_RECEIPT.txt
+          printf 'workflow=%s\n' "$GITHUB_WORKFLOW" >> evidence/RUN_RECEIPT.txt
+          printf 'run_id=%s\n' "$GITHUB_RUN_ID" >> evidence/RUN_RECEIPT.txt
+      - name: Upload verification evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-governed-iteration-001-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
