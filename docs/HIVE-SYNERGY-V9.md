@@ -1,0 +1,126 @@
+# Hive Synergy V9 — Cognition and Authenticated Mesh
+
+**Status:** implementation candidate; promotion requires CI and operator review.  
+**Runtime:** Python 3.10+ standard library; optional cryptography package for AES-GCM envelopes.
+
+## System composition
+
+~~~text
+Samsung / Termux                  Crostini / Debian
+       │                                  │
+       └──── encrypted file envelope ─────┘
+                       │
+              NEXUS MESH PROTOCOL 9
+                       │
+        ┌──────────────┼──────────────┐
+        │              │              │
+      RAVEN           EYTE           ADAM
+     observe        interpret       validate
+        │              │              │
+        └──────────────┼──────────────┘
+                       │
+             bounded task proposals
+                       │
+          read-only allowlist executor
+                       │
+           hash-chain evidence ledger
+                       │
+               Gaia factory gate
+                       │
+             review → CI → release
+~~~
+
+## TriforceSynergy responsibilities
+
+- **RAVEN:** captures host facts and observations. It does not issue commands.
+- **EYTE:** interprets observations into bounded signals. It does not authorize execution.
+- **ADAM:** applies Observe → Propose → Validate → Promote. It rejects unknown actions and executable payload fields.
+- **NEXUS:** owns node identity, local queue, authenticated transport envelopes, and event receipts.
+- **GAIA:** owns factory scheduling, CI, packaging, and release evidence.
+- **CRYPTIC:** supplies authorized discovery adapters; it remains read-only by default.
+- **STRIPE:** remains a separate economic boundary. Payment, webhook, and entitlement events must be authenticated and idempotent; the cognition executor cannot create charges, transfer funds, change products, or grant entitlements.
+
+## V8 → V9 hardening
+
+V8's shared-folder JSON task queue and locally generated AES-CBC key were not a safe cross-device trust design. Independent local keys do not interoperate, and unauthenticated CBC does not protect message integrity. V9 therefore uses:
+
+1. AES-256-GCM with a 32-byte key supplied out-of-band;
+2. explicit sender allowlisting via NEXUS_HIVE_TRUSTED_NODES;
+3. no embedded keys, passwords, API tokens, or signing material;
+4. a strict protocol version and authenticated associated data;
+5. declarative tasks only—no shell, scripts, arbitrary paths, or free-form commands;
+6. a hash-chained JSONL ledger that detects edits but is not claimed to be immutable against a privileged host administrator.
+
+## Installation
+
+On Crostini:
+
+~~~bash
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip git jq openssl ca-certificates
+python3 -m pip install --user cryptography
+~~~
+
+On Samsung Termux:
+
+~~~bash
+pkg update
+pkg install -y python git openssl jq
+python -m pip install --user cryptography
+~~~
+
+Run from the repository root:
+
+~~~bash
+PYTHONPATH=. python3 -m gaia.nexus.hive_synergy_v9 status
+PYTHONPATH=. python3 -m gaia.nexus.hive_synergy_v9 cycle
+PYTHONPATH=. python3 -m gaia.nexus.hive_synergy_v9 cycle --execute-read-only
+PYTHONPATH=. python3 -m gaia.nexus.hive_synergy_v9 verify-ledger
+~~~
+
+Default state directory: ~/.nexus/hive. Override with NEXUS_HIVE_HOME or --root.
+
+## Cross-node encryption
+
+Create one random 32-byte mesh key on a trusted administrative workstation and distribute it to enrolled nodes through a secure channel. Do not commit it or paste it into GitHub. Each node must set:
+
+~~~bash
+export NEXUS_HIVE_MESH_KEY_B64='BASE64_OF_32_RANDOM_BYTES'
+export NEXUS_HIVE_TRUSTED_NODES='comma,separated,enrolled,sender-node-ids'
+~~~
+
+Create an encrypted envelope:
+
+~~~bash
+python3 -m gaia.nexus.hive_synergy_v9 seal payload.json payload.hive.enc.json
+~~~
+
+Open an envelope only after sender enrollment:
+
+~~~bash
+python3 -m gaia.nexus.hive_synergy_v9 open payload.hive.enc.json recovered.json
+~~~
+
+The same shared mesh key must be installed out-of-band on both peers. Sender identity allowlisting is an additional guard, not a replacement for key management. Rotate the mesh key if a node is lost or compromised.
+
+## Cognition and autonomy boundary
+
+The bundled planner is deterministic and rule-based. It generates bounded proposals from observed host state. An optional model adapter may propose additional tasks in a future integration, but model output must pass the same ADAM validator and cannot bypass the allowlist or operator approval. No model is represented as active unless a provider call and receipt actually exist.
+
+Only health_snapshot and tool_inventory are automatically executable in this release. Both are read-only. Network scanning, repository writes, package installation, shell execution, Stripe operations, and production deployments are intentionally excluded from automatic execution.
+
+## Verification
+
+The unit suite checks:
+- ledger chaining and tamper detection;
+- rejection of unknown actions and executable fields;
+- bounded task generation;
+- read-only execution receipts.
+
+Run:
+
+~~~bash
+PYTHONPATH=. python3 -m unittest discover -s tests -p 'test_hive_synergy_v9.py' -v
+~~~
+
+A passing local test suite is not a production deployment. Require GitHub Actions checks, code review, node enrollment, and a live device smoke test before promotion.
