@@ -58,7 +58,8 @@ On Crostini:
 ~~~bash
 sudo apt update
 sudo apt install -y python3 python3-venv python3-pip git jq openssl ca-certificates
-python3 -m pip install --user cryptography
+python3 -m venv ~/.venvs/hive-v9
+~/.venvs/hive-v9/bin/pip install cryptography
 ~~~
 
 On Samsung Termux:
