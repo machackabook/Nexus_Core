@@ -125,3 +125,35 @@ PYTHONPATH=. python3 -m unittest discover -s tests -p 'test_hive_synergy_v9.py' 
 ~~~
 
 A passing local test suite is not a production deployment. Require GitHub Actions checks, code review, node enrollment, and a live device smoke test before promotion.
+
+## GitHub CLI installation on Crostini
+
+The GitHub CLI executable is not the same package as the Python ghapi library. Install the official gh release archive you downloaded from GitHub; use tar for the .tar.gz asset.
+
+~~~bash
+set -euo pipefail
+case "$(dpkg --print-architecture)" in
+  amd64) GH_ASSET="linux_amd64" ;;
+  arm64) GH_ASSET="linux_arm64" ;;
+  *) echo "Unsupported Debian architecture"; exit 1 ;;
+esac
+ARCHIVE="$(ls -t "$HOME"/Downloads/gh_*_"$GH_ASSET".tar.gz 2>/dev/null | head -n 1 || true)"
+test -n "$ARCHIVE" || { echo "Download the matching gh release archive into ~/Downloads first."; exit 1; }
+mkdir -p "$HOME/.local/opt" "$HOME/.local/bin"
+tar -xzf "$ARCHIVE" -C "$HOME/.local/opt"
+GH_BIN="$(find "$HOME/.local/opt" -type f -path '*/bin/gh' -print -quit)"
+test -x "$GH_BIN" || { echo "gh executable not found in archive"; exit 1; }
+ln -sfn "$GH_BIN" "$HOME/.local/bin/gh"
+mkdir -p "$HOME/.config/fish/conf.d"
+printf '%s\n' 'fish_add_path -m "$HOME/.local/bin"' > "$HOME/.config/fish/conf.d/nexus-path.fish"
+export PATH="$HOME/.local/bin:$PATH"
+gh --version
+gh auth login
+~~~
+
+Use ghapi only when Python code needs the GitHub REST API:
+
+~~~bash
+~/.venvs/hive-v9/bin/pip install ghapi
+~~~
+
