@@ -107,7 +107,7 @@ The same shared mesh key must be installed out-of-band on both peers. Sender ide
 
 The bundled planner has a deterministic rule-based fallback and an optional Gemini-over-Colab SSH proposal adapter. Enable it with NEXUS_HIVE_COGNITION_PROVIDER=gemini-colab and configure the existing NEXUS_COLAB_HOST SSH route. The adapter sends only a bounded host summary, records provider/model/output-digest evidence, accepts only the fixed read-only action allowlist, and falls back to deterministic planning on any provider or parsing failure. Model output must pass ADAM validation and never receives execution authority. The adapter is not active unless explicitly enabled and a provider receipt exists.
 
-Only health_snapshot and tool_inventory are automatically executable in this release. Both are read-only. Network scanning, repository writes, package installation, shell execution, Stripe operations, and production deployments are intentionally excluded from automatic execution.
+Only health_snapshot and tool_inventory are automatically executable in this release. Both are read-only. The Gemini adapter can select between these actions but cannot add new action types. Network scanning, repository writes, package installation, shell execution, Stripe operations, and production deployments are intentionally excluded from automatic execution.
 
 ## Verification
 
