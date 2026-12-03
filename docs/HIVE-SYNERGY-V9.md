@@ -105,7 +105,7 @@ The same shared mesh key must be installed out-of-band on both peers. Sender ide
 
 ## Cognition and autonomy boundary
 
-The bundled planner is deterministic and rule-based. It generates bounded proposals from observed host state. An optional model adapter may propose additional tasks in a future integration, but model output must pass the same ADAM validator and cannot bypass the allowlist or operator approval. No model is represented as active unless a provider call and receipt actually exist.
+The bundled planner has a deterministic rule-based fallback and an optional Gemini-over-Colab SSH proposal adapter. Enable it with NEXUS_HIVE_COGNITION_PROVIDER=gemini-colab and configure the existing NEXUS_COLAB_HOST SSH route. The adapter sends only a bounded host summary, records provider/model/output-digest evidence, accepts only the fixed read-only action allowlist, and falls back to deterministic planning on any provider or parsing failure. Model output must pass ADAM validation and never receives execution authority. The adapter is not active unless explicitly enabled and a provider receipt exists.
 
 Only health_snapshot and tool_inventory are automatically executable in this release. Both are read-only. Network scanning, repository writes, package installation, shell execution, Stripe operations, and production deployments are intentionally excluded from automatic execution.
 
