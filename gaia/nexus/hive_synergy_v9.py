@@ -218,12 +218,56 @@ class HiveSynergyV9:
         })
         return observation, interpretation
 
+    def _model_actions(self, observation: dict[str, Any], interpretation: dict[str, Any]) -> list[str] | None:
+        if os.environ.get("NEXUS_HIVE_COGNITION_PROVIDER") != "gemini-colab":
+            return None
+        try:
+            from gaia.nexus.providers.colab_gemini import invoke
+            prompt = json.dumps({
+                "task": "Select safe diagnostic actions for a local node.",
+                "allowed_actions": sorted(READ_ONLY_ACTIONS),
+                "observation": {
+                    "environment": observation.get("environment"),
+                    "cpu_count": observation.get("cpu_count"),
+                    "load_average": observation.get("load_average"),
+                    "interpretation": interpretation,
+                },
+                "rules": [
+                    "Return JSON only in the form {\"actions\":[...]}.",
+                    "Select only from allowed_actions.",
+                    "Do not propose shell commands, network scans, installs, repository writes, or financial actions.",
+                    "If no action is needed, return an empty actions array.",
+                ],
+            }, sort_keys=True)
+            receipt = invoke(prompt, host=os.environ.get("NEXUS_COLAB_HOST"), timeout=90)
+            proposal = json.loads(receipt.text)
+            actions = proposal.get("actions", []) if isinstance(proposal, dict) else []
+            if not isinstance(actions, list):
+                raise ValueError("model_actions_must_be_list")
+            accepted = []
+            for action in actions:
+                if isinstance(action, str) and action in READ_ONLY_ACTIONS and action not in accepted:
+                    accepted.append(action)
+            self.ledger.append(self.node_id, "MODEL_PROPOSAL", {
+                "provider": receipt.provider, "model": receipt.model,
+                "stdout_sha256": receipt.stdout_sha256, "accepted_actions": accepted,
+            })
+            return accepted
+        except Exception as exc:
+            # Preserve operation: reject malformed/unavailable model output and use
+            # the deterministic baseline. Never log prompts, credentials, or raw output.
+            self.ledger.append(self.node_id, "MODEL_PROPOSAL_REJECTED", {
+                "reason": type(exc).__name__, "fallback": "deterministic",
+            })
+            return None
+
     def propose(self, observation: dict[str, Any], interpretation: dict[str, Any]) -> list[dict[str, Any]]:
-        # Deterministic baseline planner. Optional model adapters may submit proposals
-        # to the same ADAM validator; model output never receives execution authority.
-        actions = ["health_snapshot"] if interpretation["pressure"] == "high" else [
-            "health_snapshot", "tool_inventory"
-        ]
+        # Model suggestions are advisory. ADAM validates every candidate again.
+        actions = self._model_actions(observation, interpretation)
+        if actions is None:
+            actions = ["health_snapshot"] if interpretation["pressure"] == "high" else [
+                "health_snapshot", "tool_inventory"
+            ]
         proposed = []
         for action in actions:
             task = {
