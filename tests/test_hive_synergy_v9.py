@@ -29,6 +29,7 @@ class HiveSynergyV9Tests(unittest.TestCase):
         self.assertFalse(Adam.validate({**base, "action": "shell"})[0])
         self.assertFalse(Adam.validate({**base, "command": "rm -rf /"})[0])
         self.assertFalse(Adam.validate({**base, "payload": {"path": "/etc"}})[0])
+        self.assertFalse(Adam.validate({**base, "task_id": "../../escape"})[0])
 
     def test_cycle_generates_only_bounded_proposals(self):
         with tempfile.TemporaryDirectory() as directory:
