@@ -161,6 +161,10 @@ class Adam:
             return False, "missing_required_fields"
         if task.get("schema") != PROTOCOL:
             return False, "unsupported_schema"
+        try:
+            uuid.UUID(str(task.get("task_id", "")))
+        except (ValueError, TypeError, AttributeError):
+            return False, "invalid_task_id"
         if task.get("action") not in READ_ONLY_ACTIONS:
             return False, "action_not_allowlisted"
         if task.get("risk") != "low":
