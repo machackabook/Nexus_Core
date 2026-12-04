@@ -28,8 +28,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: transport/ntoether/package.json
       - name: Install transport dependencies
         working-directory: transport/ntoether
         run: npm install --no-audit --no-fund
