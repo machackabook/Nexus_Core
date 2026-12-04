@@ -40,7 +40,8 @@ Every event carries `protocol`, `id`, `type`, `source`, `target`, `timestamp`, `
 
 ## Security and integration boundaries
 
-- `NTOETHER_TOKEN` must match the existing Cloudflare `DEVICE_TOKEN`; the secret value is never read from Cloudflare or committed.
+- `NTOETHER_TOKEN` must match the Cloudflare Worker secret `DEVICE_TOKEN`. The live Cloudflare inventory currently reports no secret bindings, so provision this secret before connecting; the secret value is never read from Cloudflare or committed.
+- Provision `CHATGPT_TOKEN` separately before using the Worker's `/mcp` endpoint.
 - gRPC uses authenticated metadata and an insecure channel only because it is restricted to loopback. Do not bind it to a public interface.
 - The relay forwards MCP request frames and NtoEther event frames over the same authenticated device socket.
 - GitHub cross-repository dispatch requires a repository secret named `NEXUS_MESH_TOKEN` with `contents:write` on the approved receiver repositories. If absent, the mesh workflow skips dispatch and reports that boundary.
