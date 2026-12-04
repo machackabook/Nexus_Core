@@ -50,11 +50,9 @@ function dispatchInbound(event) {
   if (!validateEvent(event)) return;
   if (inbound.has(event.id)) return;
   inbound.add(event.id);
-  client.Dispatch(toGrpc(event), metadata(), error => {
-    if (error) {
-      inbound.delete(event.id);
-      console.error("[NtoEther:gRPC]", error.message);
-    }
+  client.Dispatch(toGrpc(event), metadata(), (error, result) => {
+    if (error || !result?.accepted) inbound.delete(event.id);
+    if (error) console.error("[NtoEther:gRPC]", error.message);
   });
 }
 
