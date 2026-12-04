@@ -4,6 +4,21 @@ export const PROTOCOL = "ntoether/1";
 export const MAX_EVENT_BYTES = 256 * 1024;
 const TYPE = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
 
+export function assertLoopbackAddress(address) {
+  if (typeof address !== "string") {
+    throw new TypeError("NTOETHER_GRPC_ADDRESS must be a loopback IP address and port.");
+  }
+  const match = /^(127\.0\.0\.1|\[::1\]):([0-9]{1,5})$/.exec(address);
+  if (!match) {
+    throw new Error("NtoEther gRPC must bind only to 127.0.0.1 or [::1]; public and wildcard binds are forbidden.");
+  }
+  const port = Number(match[2]);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new RangeError("NTOETHER_GRPC_ADDRESS port must be between 1 and 65535.");
+  }
+  return address;
+}
+
 export function validateEvent(event) {
   if (!event || typeof event !== "object" || Array.isArray(event)) return false;
   if (event.protocol !== PROTOCOL) return false;
