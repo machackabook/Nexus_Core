@@ -1,17 +1,17 @@
 import grpc from "@grpc/grpc-js";
 import protoLoader from "@grpc/proto-loader";
-import { timingSafeEqual, randomUUID } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import { EventEmitter } from "node:events";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { appendReceipt } from "./ledger.mjs";
-import { fromGrpc, toGrpc, validateEvent } from "./contract.mjs";
+import { assertLoopbackAddress, fromGrpc, toGrpc } from "./contract.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
 const PROTO = path.join(ROOT, "ether.proto");
 const LEDGER = process.env.NTOETHER_LEDGER || path.join(ROOT, "events.jsonl");
-const ADDRESS = process.env.NTOETHER_GRPC_ADDRESS || "127.0.0.1:50051";
+const ADDRESS = assertLoopbackAddress(process.env.NTOETHER_GRPC_ADDRESS || "127.0.0.1:50051");
 const TOKEN = process.env.NTOETHER_TOKEN || "";
 
 if (Buffer.byteLength(TOKEN) < 32) {
