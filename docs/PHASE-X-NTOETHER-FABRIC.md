@@ -23,7 +23,7 @@ The local gRPC service uses Protocol Buffers and binds to loopback only. The WSS
 - Correlation IDs and source/target identities travel with each event.
 - Local append-only receipts use a SHA-256 hash chain.
 - Ledger entries retain payload hashes and sizes, not raw payloads.
-- Authentication uses the existing Worker `DEVICE_TOKEN`; no token is committed or copied into GitHub.
+- Authentication uses Worker secret `DEVICE_TOKEN`; live Cloudflare inventory currently shows no secret bindings, so provision it before connecting. No token is committed or copied into GitHub.
 - gRPC is insecure only on loopback; do not expose port 50051.
 - Cross-repository GitHub dispatch is optional and requires `NEXUS_MESH_TOKEN` in each sender repository.
 
