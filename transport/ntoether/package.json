@@ -6,7 +6,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "check": "node --check src/contract.mjs && node --check src/ledger.mjs && node --check src/grpc-server.mjs && node --check src/device-agent.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test ../../tests/ntoether-contract.test.mjs",
     "server": "node src/grpc-server.mjs",
     "agent": "node src/device-agent.mjs"
   },
