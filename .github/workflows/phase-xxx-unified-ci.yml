@@ -1,0 +1,40 @@
+name: PHASE XXX - Nexus Core Unified CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-xxx-core-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lint-test-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install lint tools
+        run: python -m pip install --upgrade pip ruff yamllint
+      - name: Workflow YAML lint
+        run: yamllint -d relaxed .github/workflows/phase-xxx-unified-ci.yml
+      - name: Python lint
+        run: ruff check gaia/nexus tests
+      - name: Python formatting
+        run: ruff format --check gaia/nexus tests
+      - name: Compile
+        run: python -m compileall -q gaia/nexus tests
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Repository smoke test
+        run: |
+          test -d gaia/nexus
+          test -d tests
+          git diff --check
