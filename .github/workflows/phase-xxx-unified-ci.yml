@@ -14,9 +14,13 @@ concurrency:
 
 jobs:
   lint-test-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      - name: Runner diagnostic
+        run: |
+          uname -a
+          python3 --version
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
