@@ -10,7 +10,7 @@ export function assertLoopbackAddress(address) {
   }
   const match = /^(127\.0\.0\.1|\[::1\]):([0-9]{1,5})$/.exec(address);
   if (!match) {
-    throw new Error("NtoEther gRPC must bind only to 127.0.0.1 or [::1]; public and wildcard binds are forbidden.");
+    throw new Error("NtoEther gRPC must bind only to a numeric loopback address (127.0.0.1 or [::1]); public and wildcard binds are forbidden.");
   }
   const port = Number(match[2]);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
