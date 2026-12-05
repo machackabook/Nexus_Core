@@ -1,0 +1,39 @@
+name: NtoEther Transport CI
+
+on:
+  push:
+    branches:
+      - "phase-x/**"
+      - "feat/**"
+  pull_request:
+    paths:
+      - "transport/ntoether/**"
+      - "tests/ntoether-contract.test.mjs"
+      - ".github/workflows/ntoether-transport.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ntoether-transport-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  node-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install transport dependencies
+        working-directory: transport/ntoether
+        run: npm install --no-audit --no-fund
+      - name: Static syntax validation
+        working-directory: transport/ntoether
+        run: npm run check
+      - name: Contract and ledger tests
+        working-directory: transport/ntoether
+        run: npm test

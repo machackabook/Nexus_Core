@@ -1,0 +1,35 @@
+syntax = "proto3";
+package nexus.ether.v1;
+
+service Ether {
+  rpc Dispatch (EtherEvent) returns (EtherReceipt);
+  rpc Subscribe (SubscribeRequest) returns (stream EtherEvent);
+  rpc Health (HealthRequest) returns (HealthResponse);
+}
+
+message EtherEvent {
+  string id = 1;
+  string protocol = 2;
+  string type = 3;
+  string source = 4;
+  string target = 5;
+  string timestamp = 6;
+  string correlation_id = 7;
+  uint32 ttl = 8;
+  string payload_json = 9;
+}
+
+message EtherReceipt {
+  bool accepted = 1;
+  string event_id = 2;
+  string receipt_sha256 = 3;
+  string status = 4;
+}
+
+message SubscribeRequest { string subscriber_id = 1; }
+message HealthRequest {}
+message HealthResponse {
+  string status = 1;
+  string service = 2;
+  string version = 3;
+}

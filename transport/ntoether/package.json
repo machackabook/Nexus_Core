@@ -1,0 +1,18 @@
+{
+  "name": "@nexus/ntoether-transport",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "check": "node --check src/contract.mjs && node --check src/ledger.mjs && node --check src/grpc-server.mjs && node --check src/device-agent.mjs",
+    "test": "node --test ../../tests/ntoether-contract.test.mjs",
+    "server": "node src/grpc-server.mjs",
+    "agent": "node src/device-agent.mjs"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "1.13.4",
+    "@grpc/proto-loader": "0.7.15",
+    "ws": "8.18.3"
+  }
+}
