@@ -4,6 +4,7 @@ The client binds to a private IP literal, verifies the server certificate,
 presents an enrolled client certificate, and independently recomputes every
 returned Bitcoin header hash before exposing the receipt to NEXUS callers.
 """
+# fmt: off
 from __future__ import annotations
 import hashlib
 import http.client
