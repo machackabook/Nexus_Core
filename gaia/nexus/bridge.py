@@ -5,6 +5,7 @@ import os
 from datetime import datetime
 
 from gaia.nexus.providers.colab_gemini import invoke as invoke_colab_gemini
+from gaia.nexus.providers.cryptic_usb_sha256d import CrypticUsbSha256dClient
 
 
 class NexusBridge:
@@ -42,6 +43,36 @@ class NexusBridge:
         self.log(f"State Reconciliation: {json.dumps(state)}")
         return state
 
+    def usb_client(self):
+        required = ("NEXUS_USB_MINER_URL", "NEXUS_USB_MINER_CA", "NEXUS_USB_MINER_CERT", "NEXUS_USB_MINER_KEY")
+        missing = [name for name in required if not os.environ.get(name)]
+        if missing:
+            raise RuntimeError("Missing local USB miner settings: " + ", ".join(missing))
+        return CrypticUsbSha256dClient(
+            base_url=os.environ["NEXUS_USB_MINER_URL"],
+            ca_file=os.environ["NEXUS_USB_MINER_CA"],
+            client_cert=os.environ["NEXUS_USB_MINER_CERT"],
+            client_key=os.environ["NEXUS_USB_MINER_KEY"],
+        )
+
+    def usb_health(self):
+        return self.usb_client().health()
+
+    def usb_devices(self):
+        return self.usb_client().devices()
+
+    def usb_submit(self, job):
+        result = self.usb_client().submit(job)
+        receipt = result["receipt"]
+        import hashlib
+        receipt_sha256 = hashlib.sha256(json.dumps(receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+        self.log(
+            "USB SHA256d receipt "
+            f"id={receipt.get('receipt_id')} job={receipt.get('job_id')} "
+            f"status={receipt.get('status')} receipt_sha256={receipt_sha256}"
+        )
+        return result
+
     def gemini(self, prompt):
         receipt = invoke_colab_gemini(prompt, host=self.colab_host)
         self.log(
@@ -59,6 +90,10 @@ def main():
     gemini = sub.add_parser("gemini")
     gemini.add_argument("prompt", nargs="*")
     gemini.add_argument("--receipt", action="store_true")
+    sub.add_parser("usb-health")
+    sub.add_parser("usb-devices")
+    usb_submit = sub.add_parser("usb-submit")
+    usb_submit.add_argument("--job-file", default=None)
 
     args = parser.parse_args()
     bridge = NexusBridge()
@@ -72,6 +107,21 @@ def main():
             print(json.dumps(asdict(receipt), ensure_ascii=False))
         else:
             print(receipt.text)
+        return
+
+    if args.command == "usb-health":
+        print(json.dumps(bridge.usb_health(), ensure_ascii=False, sort_keys=True))
+        return
+
+    if args.command == "usb-devices":
+        print(json.dumps(bridge.usb_devices(), ensure_ascii=False, sort_keys=True))
+        return
+
+    if args.command == "usb-submit":
+        import sys
+        raw = open(args.job_file, "r", encoding="utf-8").read() if args.job_file else sys.stdin.read()
+        job = json.loads(raw)
+        print(json.dumps(bridge.usb_submit(job), ensure_ascii=False, sort_keys=True))
         return
 
     bridge.execute_handshake()
