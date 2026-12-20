@@ -1,0 +1,35 @@
+name: Hive Synergy V9
+
+on:
+  pull_request:
+    paths:
+      - "gaia/nexus/hive_synergy_v9.py"
+      - "tests/test_hive_synergy_v9.py"
+      - "docs/HIVE-SYNERGY-V9.md"
+      - ".github/workflows/hive-synergy-v9.yml"
+  push:
+    branches: [main]
+    paths:
+      - "gaia/nexus/hive_synergy_v9.py"
+      - "tests/test_hive_synergy_v9.py"
+      - "docs/HIVE-SYNERGY-V9.md"
+      - ".github/workflows/hive-synergy-v9.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile
+        run: python -m py_compile gaia/nexus/hive_synergy_v9.py tests/test_hive_synergy_v9.py
+      - name: Unit tests
+        env:
+          PYTHONPATH: .
+        run: python -m unittest discover -s tests -p "test_hive_synergy_v9.py" -v
