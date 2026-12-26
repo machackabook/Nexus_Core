@@ -4,27 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Nexus Core — Public Project Gateway</title>
+<meta name="description" content="Nexus Core public adapter gateway for the GAIA and NEXUS engineering ecosystem.">
+<title>Nexus Core — Adapter Gateway</title>
 <style>
-:root{color-scheme:dark;--bg:#070b14;--panel:#101a2a;--cyan:#63e6ff;--gold:#ffd166;--muted:#9aabc1}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,#12253d,var(--bg) 48%);color:#edf6ff;font:16px/1.6 system-ui,sans-serif}
-main{width:min(900px,92vw);margin:8vh auto;padding:clamp(24px,5vw,52px);background:#101a2aee;border:1px solid #29435d;border-radius:22px;box-shadow:0 24px 80px #0008}
-.kicker{color:var(--cyan);font:700 .78rem ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
-h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.05;margin:.5rem 0 1rem}p{color:var(--muted);max-width:70ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:28px 0}
-a.card{display:block;padding:18px;border:1px solid #29435d;border-radius:14px;color:var(--cyan);text-decoration:none;background:#0b1320}
-a.card:hover{border-color:var(--cyan);transform:translateY(-2px)}small{display:block;color:var(--muted);margin-top:6px}
-footer{border-top:1px solid #29435d;padding-top:18px;color:var(--muted);font:12px ui-monospace,monospace}
+:root{color-scheme:dark;--bg:#080d18;--panel:#111d2e;--line:#2c405c;--cyan:#68e4f5;--gold:#ffd27a;--green:#78dfb5;--muted:#a3b4c9;--ink:#eef6ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#17314b,transparent 42%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(1050px,92vw);margin:auto}header{padding:58px 0 30px}.eyebrow{font:700 11px ui-monospace,monospace;letter-spacing:.17em;color:var(--cyan);text-transform:uppercase}h1{font-size:clamp(2.5rem,6vw,4.6rem);line-height:1;margin:14px 0 18px;letter-spacing:-.05em}p{color:var(--muted);max-width:75ch}.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px 15px;background:#111d2e}.dot{height:8px;width:8px;border-radius:50%;background:var(--gold)}.dot.ok{background:var(--green)}.bar b{font:700 11px ui-monospace,monospace}.bar small{color:var(--muted);margin-left:auto}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0 44px}.card{padding:19px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#14243a,#0d1626)}.card h2{font-size:1.05rem;color:var(--cyan);margin:0 0 7px}.card p{font-size:14px;margin:0}.section{padding:22px 0 38px}.section h2{font-size:1.8rem;margin:0 0 14px}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.node{padding:14px;border:1px solid var(--line);border-radius:11px;background:#101a2b}.node b{color:var(--gold);display:block;font:700 11px ui-monospace,monospace}.node span{display:block;margin-top:6px;font-weight:700}.links{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 40px}.links a{border:1px solid var(--line);padding:11px 14px;border-radius:10px;background:#101a2b}.note{border-left:3px solid var(--gold);padding:12px 16px;background:#171b29;color:var(--muted);font-size:13px}footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr 1fr}}@media(max-width:500px){.grid,.flow{grid-template-columns:1fr}}
 </style>
 </head>
-<body><main>
-<div class="kicker">Nexus · Core · Public Gateway</div>
-<h1>Nexus Core</h1>
-<p>This is the public entry point for the GAIA / NEXUS engineering project. Private implementation, credentials, and enclave data are not published through this page.</p>
+<body>
+<header class="wrap">
+<div class="eyebrow">NEXUS · CORE · PUBLIC ADAPTER GATEWAY</div>
+<h1>Connect the systems.<br><span style="color:var(--cyan)">Keep the boundaries.</span></h1>
+<p>Nexus_Core owns the adapter layer: Drive federation, gateway and bridge components, provider interfaces, and Android/iOS smoke projects. It connects to the wider GAIA/NEXUS architecture without becoming the global policy authority or replacing the NEXUS snapshot core.</p>
+<div class="bar"><span class="dot" id="dot"></span><b id="live">PUBLIC SOURCE METADATA · CHECKING</b><small id="updated">Runtime health is not inferred from GitHub metadata.</small></div>
+</header>
+<main class="wrap">
+<section class="section">
+<h2>Adapter capabilities</h2>
 <div class="grid">
-<a class="card" href="https://github.com/machackabook/Nexus_Core">Repository source<small>Browse the public repository and change history.</small></a>
-<a class="card" href="https://github.com/machackabook/Gaia-The-Nexus-Generation">GAIA project overview<small>Public architecture and project documentation.</small></a>
-<a class="card" href="https://github.com/machackabook/NEXUS-SENTINEL-LEDGER">Nexus evidence ledger<small>Related provenance and verification work.</small></a>
+<article class="card"><h2>Drive federation</h2><p>Deterministic canonical JSON, SHA-256 receipts, notebook normalization, secret redaction, bounded traversal and tamper-detection tests.</p></article>
+<article class="card"><h2>Gateway & bridge</h2><p>Provider-facing interfaces and bounded bridge components. Capability grants and privileged execution remain governed by the NEXUS broker/control-plane contract.</p></article>
+<article class="card"><h2>Provider adapters</h2><p>Gemini/Colab and related provider integration surfaces are represented as adapters and contracts; a source file is not proof of a connected live session.</p></article>
+<article class="card"><h2>Mobile factory</h2><p>Android and iOS smoke-project scaffolds provide build and interface validation entry points. Build readiness must be confirmed by an actual CI receipt.</p></article>
+<article class="card"><h2>Provenance</h2><p>Local receipt primitives support canonicalization and tamper checks. Distributed durability and independent trust anchoring require separate verification.</p></article>
+<article class="card"><h2>Safety boundary</h2><p>This public gateway does not expose credentials, enclave contents, device shell access, remote installation or arbitrary command execution.</p></article>
 </div>
-<footer>STATIC HTML · UTF-8 · NO CDN DEPENDENCIES · DEPLOYMENT ENTRYPOINT</footer>
-</main></body></html>
+</section>
+<section class="section">
+<h2>Where Nexus_Core fits</h2>
+<div class="flow">
+<div class="node"><b>01 · NEXUS</b><span>Snapshot core & integration target</span></div>
+<div class="node"><b>02 · GAIA</b><span>Factory architecture & orchestration model</span></div>
+<div class="node"><b>03 · NEXUS_CORE</b><span>Adapters, bridges & provider interfaces</span></div>
+<div class="node"><b>04 · ADAM</b><span>Independent proof & promotion gates</span></div>
+</div>
+<p class="note">The architecture above is a responsibility map, not a live network topology. Phase X reconciliation records explicitly keep Nexus_Core as the adapter owner, not the global policy authority.</p>
+</section>
+<section class="section">
+<h2>Connected public project surfaces</h2>
+<div class="links">
+<a href="https://machackabook.github.io/Gaia-The-Nexus-Generation/">GAIA Public Project Atlas ↗</a>
+<a href="https://github.com/machackabook/NEXUS">NEXUS Snapshot Core ↗</a>
+<a href="https://github.com/machackabook/Gaia-The-Nexus-Generation/blob/main/docs/axs/index.html">AXS Topology Source ↗</a>
+<a href="https://github.com/machackabook/Nexus_Core">Nexus_Core Source ↗</a>
+<a href="https://machackabook.github.io/Welcome-Sentience/">Welcome Sentience ↗</a>
+<a href="https://crypticnews.org">Cryptic News ↗</a>
+</div>
+</section>
+</main>
+<footer><div class="wrap">NEXUS CORE · Public gateway · Source and architecture only. GitHub metadata below is live public repository metadata; it does not certify adapter health, deployment, identity, or production readiness.</div></footer>
+<script>
+(()=>{"use strict";const $=id=>document.getElementById(id);async function check(){try{const r=await fetch("https://api.github.com/repos/machackabook/Nexus_Core",{headers:{"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},cache:"no-store"});if(!r.ok)throw new Error("GitHub API "+r.status);const d=await r.json();$("live").textContent="SOURCE FOUND · "+d.full_name+" · "+d.default_branch;$("dot").classList.add("ok");$("updated").textContent="Last push: "+new Date(d.pushed_at).toLocaleString()+" · stars: "+d.stargazers_count+" · repository metadata only"}catch(e){$("live").textContent="SOURCE METADATA UNAVAILABLE";$("updated").textContent=e.message+" · runtime state unknown"}}check()})();
+</script>
+</body>
+</html>
